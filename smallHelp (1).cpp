@@ -879,7 +879,27 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
 {
     STVALUE v;
     CLASS cl;
+    VALUELIST vl; 
     STVALUE newval;
+    if (op == 4) { 
+      // error handling if there is not one class name 
+      if (args == 0 || args->head == 0 || args->head->etype != VAREXP || args->tail != 0) {
+         cout << "Ran into an error, new expects one class name." << endl; 
+         exit(1); 
+      }
+      cl = fetchClass(args->head->varble);
+      if (cl == 0) { // fetchClass returns 0 if there is no class found
+         cout << "Error: unknown class, fetchClass returned 0."; 
+         prName(args->head->varble); 
+         cout << endl;
+         exit(1); 
+      }
+      vl = mkRepFor(cl->clrep);
+      ENV object_env = mkEnv(cl->clrep, vl);
+      newval = mkUSER(object_env, cl);
+      assign ( SELF, newval, object_env);
+      return newval; 
+    }
     // for a while
       
     // for a begin
