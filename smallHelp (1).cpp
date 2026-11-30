@@ -792,8 +792,6 @@ void prValue ( STVALUE v)
 
 // isTrueVal - return true if v is true (non-zero) value
 
-
-
 int isTrueVal ( STVALUE v)
 {
   if ((v->vtype == USER) || (v->vtype == SYM))
@@ -882,6 +880,11 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
     STVALUE v;
     CLASS cl;
     STVALUE newval;
+    // for a while
+      
+    // for a begin
+
+    // for a set 
     //next part
 }// applyCtrlOp
 
