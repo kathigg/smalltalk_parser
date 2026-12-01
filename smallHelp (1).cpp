@@ -988,9 +988,11 @@ STVALUE eval (EXP e, ENV rho, STVALUE rcvr)
    FUNDEF f;
    switch( e->etype )
    {
-    case VALEXP : return(e->valu);
-    case VAREXP : if (isBound(e->varble, rho))
-                   //do this
+    case VALEXP : return(e->valu); // a literal, like 3 or #hello 
+    case VAREXP : if (isBound(e->varble, rho)) return fetch(e->varble, rho); // is a name, so eval has to look up that name and return the value 
+                  else if (isBound(e->varble, rcvr->userval)) return fetch(e->varble, rcvr->userval); 
+                  else if (isBound(e->varble, globalEnv)) { return fetch(e->varble, globalEnv); // the value is in globalEnv 
+         }
                   cout <<"Undefined variable: ";
                   prName(e->varble);
                   cout<<endl;;
