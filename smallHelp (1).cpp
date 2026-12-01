@@ -815,6 +815,21 @@ STVALUE applyValueOp ( int op,  VALUELIST vl)
 {
    NUMBER  n, n1, n2;
    STVALUE s1, s2;
+   if (not (lengthVL(vl) == arity(op))) { 
+      cout << "length of value list does not match arity." << endl;
+      exit(1); 
+   } 
+   switch (op) {
+      case 5:  // +
+   case 6:  // -
+   case 7:  // *
+   case 8:  // /
+   case 9:  // =
+   case 10: // <
+   case 11: // >
+   case 12: // print
+
+
 //next part
     
 } // applyValueOp
