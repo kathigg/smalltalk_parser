@@ -924,21 +924,21 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       }
       return v;     
    }
+   if (op == 2) { // value for set 
+      // for set, we need to check in rho first, if it's not in rho, then we should look in the object, if not 
+      // in the object, then we should keep looking again and again in the super class
+      if (args == 0) { // no args!
+         cout << "Error: no args for set!" << endl;
+         exit(1);
+      EXPLIST loc = args;
+      while (loc != 0) {
+         EXP item = loc->head; 
+         if (isBound(item->varble, rho)) {
+            assign(item->varble, loc->tail->head->valu, rho); 
+         }
 
-
-      
-
-      /*
-      (while (notNil tempitem)
-                   (begin
-                        (set tempsize (+1 tempsize))
-                        (set tempitem (next self))))
-              tempsize))
-      */ 
-      
-    // for a begin
-
-    // for a set 
+          
+   }
     //next part
 }// applyCtrlOp
 
