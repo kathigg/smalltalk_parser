@@ -855,16 +855,12 @@ STVALUE applyGlobalFun (NAME optr, VALUELIST actuals, STVALUE rcvr)
 FUNDEF methodSearch (NAME optr,  CLASS cl)
 {
    FUNDEF f;
-   f = 0;
-   // check in the class
-   if (fetchFun(optr, cl->exported)) return fetchFun(optr, cl->exported); // cl->exported is the head of the list of methods defined by class cl
-   // otherwise loop through superclasses 
-   while (cl->clsuper != 0) {
-      if (fetchFun(optr, cl->exported)) return fetchFun(optr, cl->exported);
-      else cl = cl->clsuper; 
-   }
-   cout << "No method found in either the class or superclass." << endl; 
-   exit(1);
+   while (cl != 0) {
+      f = fetchFun(optr, cl->exported);
+      if (f != 0) return f;
+      cl = cl->clsuper; 
+   } 
+   return 0; 
 }// methodSearch
 
 // applyMethod - apply method f to actuals
