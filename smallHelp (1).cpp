@@ -927,7 +927,6 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
               tempsize))
       */ 
       
-    }
     // for a begin
 
     // for a set 
