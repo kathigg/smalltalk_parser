@@ -970,6 +970,8 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
 
       return (eval(args->tail->tail->head, rho, rcvr)); 
    }
+   cout << "Unknown control operator!" << endl;
+   exit(1); 
 
 
 
