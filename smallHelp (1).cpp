@@ -964,7 +964,7 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
          exit(1);
       }
       STVALUE condition = eval(args->head, rho, rcvr); 
-      if (isTrueVal(condition) { 
+      if (isTrueVal(condition)) { 
          return (eval(args->tail->head, rho, rcvr));
       }
 
