@@ -932,13 +932,24 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
          exit(1);
       NAME nm = args->head->varble; 
       STVALUE value = eval(args->tail->head, rho, rcvr); 
-      if (isBound(nm, rho)) {
+      if (isBound(nm, rho)) { // is it local? 
          assign(nm, value, rho); 
          return value; 
       }
-      // 
-
-          
+      // is it in the object's class?
+      if (rcvr != 0 && rcvr->vtype == USER && isBound(nm, rcvr->userval)) {
+            assign(nm, value, rcvr->userval); 
+            return value;
+      }
+      // check in superclasses
+      while (rcvr != 0 && rcvr->vtype == USER && !isBound(nm, rcvr->userval)) { 
+         rcvr = rcvr->owner->clrep; // move to be in superclass 
+         if (rcvr != 0 && rcvr->vtype == USER && isBound(nm, rcvr->userval)) {
+            assign(nm, value, rcvr->userval); 
+            return value;
+         }
+      }  
+      cout << "Error! We can't find your variable bound to anything, even for any of its superclasses!" << endl; 
    }
     //next part
 }// applyCtrlOp
