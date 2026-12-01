@@ -872,7 +872,8 @@ STVALUE applyMethod (FUNDEF f, VALUELIST actuals)
 
 VALUELIST mkRepFor ( NAMELIST nl)
 {
-    //next part
+   if (nl == 0) return 0; 
+   return mkValuelist(mkINT(0), mkRepFor(nl->tail)); 
 }// mkRepFor
 
 // applyCtrlOp - apply CONTROLOP op to args in rho
