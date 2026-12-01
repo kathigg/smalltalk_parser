@@ -930,12 +930,13 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       if (args == 0) { // no args!
          cout << "Error: no args for set!" << endl;
          exit(1);
-      EXPLIST loc = args;
-      while (loc != 0) {
-         EXP item = loc->head; 
-         if (isBound(item->varble, rho)) {
-            assign(item->varble, loc->tail->head->valu, rho); 
-         }
+      NAME nm = args->head->varble; 
+      STVALUE value = eval(args->tail->head, rho, rcvr); 
+      if (isBound(nm, rho)) {
+         assign(nm, value, rho); 
+         return value; 
+      }
+      // 
 
           
    }
