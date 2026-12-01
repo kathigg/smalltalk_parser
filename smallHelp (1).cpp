@@ -958,7 +958,23 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
    if (op == 0) { // handle if statement 
       // requires three expressions: condition, true branch, false branch. 
       // evaluate the condition first, then evaluate and return only the chosen branch 
-      
+      if (args == 0 || args->tail == 0 ||
+       args->tail->tail == 0 || args->tail->tail->tail != 0) {
+         cout << "Error: if needs three expressions" << endl;
+         exit(1);
+      }
+      bool condition = eval(args->head, rho, rcvr); 
+      if (condition == true) { 
+         return (eval(args->tail->head, rho, rcvr));
+      }
+      if (condition == false) {
+         return (eval(args->tail->tail->head, rho, rcvr)); 
+      }
+   }
+
+
+
+
     //next part
 }// applyCtrlOp
 
