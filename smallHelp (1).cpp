@@ -927,7 +927,7 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
    if (op == 2) { // value for set 
       // for set, we need to check in rho first, if it's not in rho, then we should look in the object, if not 
       // in the object, then we should keep looking again and again in the super class
-      if (args == 0) { // no args!
+      if (args == 0 || args->tail->head == 0) { // no args or no value to set the value to 
          cout << "Error: no args for set!" << endl;
          exit(1);
       }
