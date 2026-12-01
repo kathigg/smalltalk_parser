@@ -908,7 +908,7 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       }
       v = eval(args->head, rho, rcvr); 
       while(isTrueVal(v)) { 
-         eval(args->head, rho, rcvr);
+         v = eval(args->head, rho, rcvr);
       }
       return falseValue; 
     }
