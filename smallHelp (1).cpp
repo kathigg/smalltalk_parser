@@ -904,11 +904,17 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       // does args contain exactly one expression? 
       if (args == 0 || args->tail != 0) { 
          cout << "Error: there are either 0 or more than 1 arguments." << endl; 
+         exit(1);
       }
-      while(isTrueVal((eval(args->head, rho, rcvr)))) { 
+      v = eval(args->head, rho, rcvr); 
+      while(isTrueVal(v)) { 
          eval(args->head, rho, rcvr);
       }
-      return trueValue; 
+      return falseValue; 
+    }
+   if (op == 3) { // for a begin
+
+   }
 
 
       
