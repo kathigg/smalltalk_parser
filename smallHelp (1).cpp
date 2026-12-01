@@ -918,14 +918,11 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
          exit(1); 
       }
       EXPLIST loc = args; 
-      while (loc->tail != 0) { 
-         v = eval(args->head, rho, rcvr); 
+      while (loc != 0) { 
+         v = eval(loc->head, rho, rcvr); 
          loc = loc->tail;
       }
-      return v; 
-
-         
-
+      return v;     
    }
 
 
