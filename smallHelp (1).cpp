@@ -15,7 +15,6 @@ const int  MAXINPUT = 10000;     /* Maximum length of an input */
 const char*   PROMPT = "-> ";
 const char*   PROMPT2 = "> ";
 const char  COMMENTCHAR = ';';
-const int   TABCODE = 9;        /* in ASCII */
 
 struct EXPLISTREC;
 typedef EXPLISTREC* EXPLIST;
@@ -355,6 +354,10 @@ NAME install ( char* nm)
       i++;
    }
    numNames = i;
+   if (i >= MAXNAMES) {
+      cout << "Error: too many different names" << endl;
+      exit(1);
+   }
    printNames[i] = new char[strlen(nm) + 1];
   strcpy(printNames[i], nm);
   return i;
@@ -408,14 +411,18 @@ int matches (int s, int leng,  char* nm)
 
 // nextchar - read next char - filter tabs and comments 
 
-void nextchar (char& c)
+bool nextchar (char& c)
 {
-    scanf("%c", &c);
-    if (c == COMMENTCHAR )
-    {
-	  while ( c != '\n' )
-		scanf("%c",&c);
+    int next = getchar();
+    if (next == COMMENTCHAR) {
+       do {
+          next = getchar();
+       } while (next != '\n' && next != EOF);
     }
+    if (next == EOF) return false;
+    if (next == '\r' || next == '\t') next = ' ';
+    c = static_cast<char>(next);
+    return true;
 }
 
 // readParens - read char's, ignoring newlines, to matching ')'
@@ -429,9 +436,12 @@ void readParens()
 	  if (c == '\n')
 	    cout <<PROMPT2;
 	  cout.flush();
-	  nextchar(c);
+	  if (!nextchar(c)) {
+             cout << "Unexpected end of input inside expression" << endl;
+             exit(1);
+          }
 	  pos++;
-	  if (pos == MAXINPUT )
+	  if (pos >= MAXINPUT - 1)
 	  {
 		cout <<"User input too long\n";
 		exit(1);
@@ -450,7 +460,7 @@ void readParens()
 
 // readInput - read char's into userinput 
 
-void readInput()
+bool readInput()
 {
     char  c;
     cout << PROMPT;
@@ -459,12 +469,16 @@ void readInput()
     do
 	 {
 	    ++pos ;
-	    if (pos == MAXINPUT )
+	    if (pos >= MAXINPUT - 1)
 	    {
 		    cout << "User input too long\n";
 		    exit(1);
 	    }
-	    nextchar(c);
+	    if (!nextchar(c)) {
+               if (pos == 0) return false;
+               --pos;
+               break;
+            }
 	    if (c == '\n' )
 		   userinput[pos] = ' ';
 	    else
@@ -475,19 +489,21 @@ void readInput()
 	while (c != '\n');
 	inputleng = pos;
 	userinput[pos+1] = COMMENTCHAR; // sentinel
+        return true;
 }
 
 
 // reader - read char's into userinput; be sure input not blank  
 
-void reader ()
+bool reader ()
 {
     do
     {
-	  readInput();
+	  if (!readInput()) return false;
 	  pos = skipblanks(0);
     }
     while( pos > inputleng); // ignore blank lines
+    return true;
 }
 
 // parseName - return (installed) NAME starting at userinput[pos]
@@ -574,7 +590,6 @@ int isValue (int pos)
 
 STVALUE parseVal()
 {
-    STVALUE s;    
     if (userinput[pos] == '#') { // it's SYM
       return mkSYM(parseName()); 
     }
@@ -640,14 +655,34 @@ NAMELIST parseNL()
    return nlr;
 }// parseNL
 
-NAME parseDef (FUNDEF& fenv)
+NAME parseDef (FUNDEF& fenv, bool isMethod = false)
 {
+   if (userinput[pos] != '(' ||
+       !matches(skipblanks(pos + 1), 6, (char*)"define")) {
+      cout << "Error: expected a method or function definition" << endl;
+      exit(1);
+   }
    pos = skipblanks(pos + 1); // skip ( 
    pos = skipblanks(pos + 6); // skip define
    NAME fname = parseName(); // reads variable name like double in (define double (x) (+x x))
+   if (fname <= numCtrlOps || strcmp(printNames[fname], "define") == 0 ||
+       (!isMethod && fname <= numBuiltins)) {
+      cout << "Error: invalid function or method name: ";
+      prName(fname);
+      cout << endl;
+      exit(1);
+   }
+   if (userinput[pos] != '(') {
+      cout << "Error: expected parameter list" << endl;
+      exit(1);
+   }
    pos = skipblanks(pos+1); // skip ( before parameters
    NAMELIST formals = parseNL(); // reads parameter names 
    EXP body = parseExp(); 
+   if (userinput[pos] != ')') {
+      cout << "Error: expected ')' after definition body" << endl;
+      exit(1);
+   }
    pos = skipblanks(pos + 1); // skip definition's final )
    FUNDEF newfun = newFunDef(fname, fenv); // fenv is the list of function definitions 
    newfun->formals = formals;
@@ -681,13 +716,21 @@ NAME parseClass()
    }
    thisclass = newClass(cname, superclass); 
    pos = skipblanks(pos); 
+   if (userinput[pos] != '(') {
+      cout << "Error: expected instance variable list" << endl;
+      exit(1);
+   }
    pos = skipblanks(pos + 1); // moving past '('
    rep = parseNL(); // parseNL leaves pos just after the variable list's )
    cenv = 0;
    pos = skipblanks(pos); 
+   if (userinput[pos] != '(') {
+      cout << "Error: class needs at least one method" << endl;
+      exit(1);
+   }
    while (userinput[pos] == '(') {
       pos = skipblanks(pos); 
-      fname = parseDef(cenv); 
+      fname = parseDef(cenv, true);
       prName(fname);
       cout << endl;
    }
@@ -700,6 +743,10 @@ NAME parseClass()
       last->tail = superclass->clrep;
    }
    pos = skipblanks(pos); 
+   if (userinput[pos] != ')') {
+      cout << "Error: expected ')' after class methods" << endl;
+      exit(1);
+   }
    pos=skipblanks(pos+1); // skip ')'
    return cname;
 }// parseClass
@@ -881,8 +928,6 @@ STVALUE eval ( EXP e,  ENV rho, STVALUE rcvr);
 
 VALUELIST evalList ( EXPLIST el, ENV rho, STVALUE rcvr)
 {
-    STVALUE h;
-    VALUELIST t, vl;
     if (el == 0) { return 0; } // there are no arguments 
    STVALUE first_half = eval(el->head, rho, rcvr);
    VALUELIST second_half = evalList(el->tail, rho, rcvr); 
@@ -902,6 +947,7 @@ STVALUE applyGlobalFun (NAME optr, VALUELIST actuals, STVALUE rcvr)
    }
    if (lengthNL(f->formals) != lengthVL(actuals)) {
       cout << "wrong number of arguments!" << endl;
+      exit(1);
    }
    ENV local = mkEnv(f->formals, actuals);
    return eval(f->body, local, rcvr); 
@@ -970,17 +1016,16 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       assign ( SELF, newval, object_env);
       return newval; 
     }
-    if (op == 1) { // for a while 
-      // does args contain exactly one expression? 
-      if (args == 0 || args->tail != 0) { 
-         cout << "Error: there are either 0 or more than 1 arguments." << endl; 
+    if (op == 1) { // while condition, with an optional body
+      if (args == 0 || (args->tail != 0 && args->tail->tail != 0)) {
+         cout << "Error: while needs one or two expressions." << endl;
          exit(1);
       }
-      v = eval(args->head, rho, rcvr); 
-      while(isTrueVal(v)) { 
-         v = eval(args->head, rho, rcvr);
+      while (isTrueVal(eval(args->head, rho, rcvr))) {
+         if (args->tail != 0)
+            eval(args->tail->head, rho, rcvr);
       }
-      return falseValue; 
+      return falseValue;
     }
    if (op == 3) { // for a begin
       if (args == 0) { // no args!
@@ -1104,6 +1149,7 @@ void initHierarchy()
     OBJECTCLASS->clrep = mkNamelist(SELF, 0);
     objectInst = mkUSER(mkEnv(OBJECTCLASS->clrep, mkValuelist(mkINT(0), 0)),
                    OBJECTCLASS);
+    assign(SELF, objectInst, objectInst->userval);
 }// initHierarchy
 
 int main()
@@ -1119,7 +1165,7 @@ int main()
 
    while (!quittingtime)
    {
-      reader();
+      if (!reader()) break;
       if (matches(pos, 4, (char* ) "quit"))
         quittingtime = 	1;
       else if ((userinput[pos] == '(') &&
