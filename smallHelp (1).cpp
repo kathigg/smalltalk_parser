@@ -813,25 +813,59 @@ int arity ( int op)
 
 STVALUE applyValueOp ( int op,  VALUELIST vl)
 {
-   NUMBER  n, n1, n2;
+   NUMBER n1, n2;
    STVALUE s1, s2;
-   if (not (lengthVL(vl) == arity(op))) { 
+   if (lengthVL(vl) != arity(op)) {
       cout << "length of value list does not match arity." << endl;
-      exit(1); 
-   } 
+      exit(1);
+   }
+
+   s1 = vl->head;
+   if (op >= 5 && op <= 11)
+      s2 = vl->tail->head;
+
+   if (op >= 5 && op <= 11 && op != 9) {
+      if (s1->vtype != INT || s2->vtype != INT) {
+         cout << "Error: this operator needs integers" << endl;
+         exit(1);
+      }
+      n1 = s1->intval;
+      n2 = s2->intval;
+   }
+
    switch (op) {
       case 5:  // +
-   case 6:  // -
-   case 7:  // *
-   case 8:  // /
-   case 9:  // =
-   case 10: // <
-   case 11: // >
-   case 12: // print
-
-
-//next part
-    
+         return mkINT(n1 + n2);
+      case 6:  // -
+         return mkINT(n1 - n2);
+      case 7:  // *
+         return mkINT(n1 * n2);
+      case 8:  // /
+         if (n2 == 0) {
+            cout << "Division by zero" << endl;
+            exit(1);
+         }
+         return mkINT(n1 / n2);
+      case 9:  // =
+         if (s1->vtype != s2->vtype)
+            return falseValue;
+         if (s1->vtype == INT)
+            return (s1->intval == s2->intval) ? trueValue : falseValue;
+         if (s1->vtype == SYM)
+            return (s1->symval == s2->symval) ? trueValue : falseValue;
+         return (s1 == s2) ? trueValue : falseValue; // USER object identity
+      case 10: // <
+         return (n1 < n2) ? trueValue : falseValue;
+      case 11: // >
+         return (n1 > n2) ? trueValue : falseValue;
+      case 12: // print
+         prValue(s1);
+         cout << endl;
+         return s1;
+      default:
+         cout << "Unknown value operator" << endl;
+         exit(1);
+   }
 } // applyValueOp
 
 /*****************************************************************
@@ -861,7 +895,16 @@ VALUELIST evalList ( EXPLIST el, ENV rho, STVALUE rcvr)
 
 STVALUE applyGlobalFun (NAME optr, VALUELIST actuals, STVALUE rcvr)
 {
-    //next part
+   FUNDEF f = fetchFun(optr, fundefs); 
+   if (f==0) {
+      cout << "undefined fun" << endl;
+      exit(1);
+   }
+   if (lengthNL(f->formals) != lengthVL(actuals)) {
+      cout << "wrong number of arguments!" << endl;
+   }
+   ENV local = mkEnv(f->formals, actuals);
+   return eval(f->body, local, rcvr); 
 }// applyGlobalFun
 
 
