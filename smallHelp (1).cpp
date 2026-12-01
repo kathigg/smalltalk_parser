@@ -881,7 +881,7 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
     CLASS cl;
     VALUELIST vl; 
     STVALUE newval;
-    if (op == 4) { 
+    if (op == 4) { // handling for new 
       // error handling if there is not one class name 
       if (args == 0 || args->head == 0 || args->head->etype != VAREXP || args->tail != 0) {
          cout << "Ran into an error, new expects one class name." << endl; 
@@ -900,8 +900,27 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       assign ( SELF, newval, object_env);
       return newval; 
     }
-    // for a while
+    if (op == 1) { // for a while 
+      // does args contain exactly one expression? 
+      if (args == 0 || args->tail != 0) { 
+         cout << "Error: there are either 0 or more than 1 arguments." << endl; 
+      }
+      while(isTrueVal((eval(args->head, rho, rcvr)))) { 
+         
+
+
+
       
+
+      /*
+      (while (notNil tempitem)
+                   (begin
+                        (set tempsize (+1 tempsize))
+                        (set tempitem (next self))))
+              tempsize))
+      */ 
+      
+    }
     // for a begin
 
     // for a set 
