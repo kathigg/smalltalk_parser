@@ -963,13 +963,12 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
          cout << "Error: if needs three expressions" << endl;
          exit(1);
       }
-      bool condition = eval(args->head, rho, rcvr); 
-      if (condition == true) { 
+      STVALUE condition = eval(args->head, rho, rcvr); 
+      if (isTrueVal(condition) { 
          return (eval(args->tail->head, rho, rcvr));
       }
-      if (condition == false) {
-         return (eval(args->tail->tail->head, rho, rcvr)); 
-      }
+
+      return (eval(args->tail->tail->head, rho, rcvr)); 
    }
 
 
