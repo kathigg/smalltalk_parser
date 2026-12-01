@@ -930,6 +930,7 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       if (args == 0) { // no args!
          cout << "Error: no args for set!" << endl;
          exit(1);
+      }
       NAME nm = args->head->varble; 
       STVALUE value = eval(args->tail->head, rho, rcvr); 
       if (isBound(nm, rho)) { // is it local? 
@@ -941,14 +942,6 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
             assign(nm, value, rcvr->userval); 
             return value;
       }
-      // check in superclasses
-      while (rcvr != 0 && rcvr->vtype == USER && !isBound(nm, rcvr->userval)) { 
-         rcvr = rcvr->owner->clrep; // move to be in superclass 
-         if (rcvr != 0 && rcvr->vtype == USER && isBound(nm, rcvr->userval)) {
-            assign(nm, value, rcvr->userval); 
-            return value;
-         }
-      }  
       cout << "Error! We can't find your variable bound to anything, even for any of its superclasses!" << endl; 
    }
     //next part
