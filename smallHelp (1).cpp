@@ -930,7 +930,7 @@ STVALUE applyMethod (FUNDEF f, VALUELIST actuals)
       cout << " wrong num of args" << endl; 
       exit(1); 
    }
-   ENV rho = mkEnv(mkNamelist(SELF, f->formals), actuals); 
+   ENV rho = mkEnv(mkNamelist(SELF, f->formals), actuals); // formals are parameter names in the definiton, actuals are supplied by a particualr cell 
    return eval(f->body, rho, actuals->head); 
 
 }// applyMethod
