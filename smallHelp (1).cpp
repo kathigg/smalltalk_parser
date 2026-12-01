@@ -906,8 +906,9 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
          cout << "Error: there are either 0 or more than 1 arguments." << endl; 
       }
       while(isTrueVal((eval(args->head, rho, rcvr)))) { 
-         
-
+         eval(args->head, rho, rcvr);
+      }
+      return trueValue; 
 
 
       
