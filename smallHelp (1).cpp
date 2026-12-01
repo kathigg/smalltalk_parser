@@ -838,8 +838,6 @@ VALUELIST evalList ( EXPLIST el, ENV rho, STVALUE rcvr)
    STVALUE first_half = eval(el->head, rho, rcvr);
    VALUELIST second_half = evalList(el->tail, rho, rcvr); 
    return mkValuelist(first_half, second_half); 
-
-    return vl;
 }// evalList
 
 
