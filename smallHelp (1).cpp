@@ -913,6 +913,18 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
       return falseValue; 
     }
    if (op == 3) { // for a begin
+      if (args == 0) { // no args!
+         cout << "Error: No args for begin!" << endl; 
+         exit(1); 
+      }
+      EXPLIST loc = args; 
+      while (loc->tail != 0) { 
+         v = eval(args->head, rho, rcvr); 
+         loc = loc->tail;
+      }
+      return v; 
+
+         
 
    }
 
