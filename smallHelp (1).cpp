@@ -925,8 +925,13 @@ FUNDEF methodSearch (NAME optr,  CLASS cl)
 
 STVALUE applyMethod (FUNDEF f, VALUELIST actuals)
 {
-   ENV rho;
-    //next part
+   // the first actual value is the reciever itself
+   if (actuals == 0 || lengthVL(actuals) != lengthNL(f->formals) + 1) {
+      cout << " wrong num of args" << endl; 
+      exit(1); 
+   }
+   ENV rho = mkEnv(mkNamelist(SELF, f->formals), actuals); 
+   return eval(f->body, rho, actuals->head); 
 
 }// applyMethod
 
