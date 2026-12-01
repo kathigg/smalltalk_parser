@@ -954,8 +954,11 @@ STVALUE applyCtrlOp (int op, EXPLIST args, ENV rho, STVALUE rcvr)
          }
          return value;
       }
-
    }
+   if (op == 0) { // handle if statement 
+      // requires three expressions: condition, true branch, false branch. 
+      // evaluate the condition first, then evaluate and return only the chosen branch 
+      
     //next part
 }// applyCtrlOp
 
