@@ -834,7 +834,11 @@ VALUELIST evalList ( EXPLIST el, ENV rho, STVALUE rcvr)
 {
     STVALUE h;
     VALUELIST t, vl;
-    //next part;
+    if (el == 0) { return 0; } // there are no arguments 
+   STVALUE first_half = eval(el->head, rho, rcvr);
+   VALUELIST second_half = evalList(el->tail, rho, rcvr); 
+   return mkValuelist(first_half, second_half); 
+
     return vl;
 }// evalList
 
